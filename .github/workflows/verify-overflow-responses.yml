@@ -1,0 +1,85 @@
+name: verify-overflow-responses
+on:
+  push:
+    branches: [verify-overflow-responses]
+permissions:
+  contents: read
+jobs:
+  go124:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+          cache: false
+      - name: go124
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check HEAD~2 HEAD~1
+          test -z "$(gofmt -l transmission/transmission.go transmission/transmission_test.go)"
+          git restore --source=HEAD~2 transmission/transmission.go
+          if go test -v ./transmission -run '^TestOverflowEventsDoNotInheritBatchFailure$' | tee /tmp/base; then exit 1; fi
+          grep -F 'FAIL: TestOverflowEventsDoNotInheritBatchFailure/json' /tmp/base
+          grep -F 'FAIL: TestOverflowEventsDoNotInheritBatchFailure/msgpack' /tmp/base
+          git restore transmission/transmission.go
+          go test -race -count=5 ./transmission -run '^TestOverflowEventsDoNotInheritBatchFailure$'
+          make test
+          go vet ./...
+  go125:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.x"
+          cache: false
+      - name: go125
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check HEAD~2 HEAD~1
+          test -z "$(gofmt -l transmission/transmission.go transmission/transmission_test.go)"
+          git restore --source=HEAD~2 transmission/transmission.go
+          if go test -v ./transmission -run '^TestOverflowEventsDoNotInheritBatchFailure$' | tee /tmp/base; then exit 1; fi
+          grep -F 'FAIL: TestOverflowEventsDoNotInheritBatchFailure/json' /tmp/base
+          grep -F 'FAIL: TestOverflowEventsDoNotInheritBatchFailure/msgpack' /tmp/base
+          git restore transmission/transmission.go
+          go test -race -count=5 ./transmission -run '^TestOverflowEventsDoNotInheritBatchFailure$'
+          make test
+          go vet ./...
+  go126:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - name: go126
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check HEAD~2 HEAD~1
+          test -z "$(gofmt -l transmission/transmission.go transmission/transmission_test.go)"
+          git restore --source=HEAD~2 transmission/transmission.go
+          if go test -v ./transmission -run '^TestOverflowEventsDoNotInheritBatchFailure$' | tee /tmp/base; then exit 1; fi
+          grep -F 'FAIL: TestOverflowEventsDoNotInheritBatchFailure/json' /tmp/base
+          grep -F 'FAIL: TestOverflowEventsDoNotInheritBatchFailure/msgpack' /tmp/base
+          git restore transmission/transmission.go
+          go test -race -count=5 ./transmission -run '^TestOverflowEventsDoNotInheritBatchFailure$'
+          make test
+          go vet ./...
